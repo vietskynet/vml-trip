@@ -1356,3 +1356,6 @@ Trước đây phải chờ đủ 90 giây mới kết thúc. Giờ tối đa 40
 - Level 1–30: `plLv(plEff)`; mốc tuổi `plT(L)=30 ngày·((L−1)/29)^1,4`. Phân + nước cộng tốc độ, tối đa +100% (nhanh nhất ~15 ngày). Chỉ số cây = `mx` kênh liên minh × hệ số cây × `plF(L)` × (1 + chỉ số tạm + tinh hoa), tổng mỗi kênh tối đa 1,25 × `mx`. Cộng thẳng vào `lmB()` (hàm cũ đổi tên `lmB0`) nên áp dụng cho mọi chỗ đang dùng buff liên minh (tiền, may mắn, tốc độ, năng lượng, khổng lồ, sức khoẻ).
 - Thu hoạch: tiền = 1,2% giá hạt/ngày × hệ số level, tích tối đa 3 ngày (`plYield`). Mua/dùng đều lưu server trước rồi mới ghi villa; lỗi thì hoàn lại.
 - Giao diện: tab "CÂY & HẠT GIỐNG" trong Khu Villa (chủ chọn vật phẩm trong kho rồi bấm luống; khách thăm villa thấy cây và level). Cây hiện trong thế giới, trong sân vườn kéo thả, có lấp lánh khi level ≥ 25.
+
+## z170 — Sửa lỗi nhà biến mất sau khi trồng cây
+- Mục vẽ cây trong `vhList` dùng khoá `pt` trùng với khoá thú cưng của vòng vẽ (`if(o.pt)drawPet(...)`), nên ném lỗi `drawPet`, cả khung vẽ dừng giữa chừng và nhà không được vẽ. Đổi thành `pp`/`bi`. Quy ước: mục vẽ trong danh sách không dùng khoá `pt`, `ch`, `cfx`, `am`.
