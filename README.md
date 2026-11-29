@@ -1349,3 +1349,10 @@ Trước đây phải chờ đủ 90 giây mới kết thúc. Giờ tối đa 40
 
 ## z168 — Cây liên minh nâng cấp không cần thành viên
 - `lmCap` chỉ còn giới hạn theo lô đất (trước đây 5 điểm × số thành viên nên 1 người kẹt ở 5 điểm). Không cần SQL.
+
+## z169 — Vườn cây trong villa + Tiệm Cây Thần Kỳ
+- Tiệm Cây Thần Kỳ (`PSHOP`, ngoài cổng khu villa, bấm E): bán 20 hạt giống (`PL_SEEDS`, 5 bậc: Thường/Hiếm/Quý/Sử thi/Huyền thoại), 6 phân bón (`PL_FERT`), 6 nước tưới (`PL_WATER`). Kho vật tư lưu ở `P.gd` trong state người chơi (`gd:{s,f,w}`).
+- Mỗi villa có 4 luống (`PL_BEDS`, bên trái nhà), dữ liệu cây ở `vh/<lô>/pl/<0..3>` (chủ lô ghi được theo luật `vh` sẵn có, KHÔNG cần SQL): `{s,t0,a,u,fm,fe,wm,we,sv,se,px,hv}`.
+- Level 1–30: `plLv(plEff)`; mốc tuổi `plT(L)=30 ngày·((L−1)/29)^1,4`. Phân + nước cộng tốc độ, tối đa +100% (nhanh nhất ~15 ngày). Chỉ số cây = `mx` kênh liên minh × hệ số cây × `plF(L)` × (1 + chỉ số tạm + tinh hoa), tổng mỗi kênh tối đa 1,25 × `mx`. Cộng thẳng vào `lmB()` (hàm cũ đổi tên `lmB0`) nên áp dụng cho mọi chỗ đang dùng buff liên minh (tiền, may mắn, tốc độ, năng lượng, khổng lồ, sức khoẻ).
+- Thu hoạch: tiền = 1,2% giá hạt/ngày × hệ số level, tích tối đa 3 ngày (`plYield`). Mua/dùng đều lưu server trước rồi mới ghi villa; lỗi thì hoàn lại.
+- Giao diện: tab "CÂY & HẠT GIỐNG" trong Khu Villa (chủ chọn vật phẩm trong kho rồi bấm luống; khách thăm villa thấy cây và level). Cây hiện trong thế giới, trong sân vườn kéo thả, có lấp lánh khi level ≥ 25.
