@@ -1341,3 +1341,8 @@ Trước đây phải chờ đủ 90 giây mới kết thúc. Giờ tối đa 40
 
 ## z166 — Chứng khoán tăng 2% mỗi ngày game
 - Dùng lại `STK_UP10`: 24 phiên liên tiếp từ 04:00 UTC 29/11/2026 (11:00 giờ VN), mỗi mã tăng 1,9–2,1% mỗi phiên, không có phiên đỏ (cộng dồn ≈ +60%). Kéo dài: tăng `n`; tắt: `n:0`.
+
+## z167 — Cây liên minh 1 người, sân vườn kéo thả, 10 rào / 10 cổng / 10 món vườn mới
+- Cây Liên Minh: `LM_ACT=1` — chỉ cần 1 thành viên (Gốc Chủ) là cây phát buff, không cần đủ 3 người. Đã sửa các dòng hướng dẫn liên quan. Không cần SQL.
+- Tab "VƯỜN & TRANG TRÍ" của villa làm lại thành sân vườn trực quan (`vhGardenHtml`, `vhGDraw`, `vhGardenBind`): canvas vẽ đúng nhà, rào, cổng và 14 ô có số. Kéo món từ kho thả vào ô (hiện thanh xác nhận mua), kéo món đã đặt sang ô khác để dời / đổi chỗ (miễn phí, `vhGMove`), kéo vào thùng rác để gỡ. Chạm vẫn dùng được (chọn món rồi chạm ô; nút DỜI / GỠ). Canvas dính (sticky) trên đầu để vừa cuộn kho vừa thấy sân.
+- Thêm 10 rào (id 9–18), 10 cổng (id 6–15), 10 món trang trí danh mục `vuon` (id cuối `VH_IT`). Chỉ nối thêm cuối mảng nên id cũ không đổi. Admin `VHCAT` đã thêm đủ để chỉnh giá.
