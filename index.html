@@ -7975,7 +7975,7 @@ const lmDurTxt=ms=>{const m=Math.round(ms/60000);return m<1?'dưới 1 phút':m<
 const lmMaxRate=t=>{let m=LM_TX[0];LM_TXLV.forEach((lv,i)=>{if(t>=lv)m=LM_TX[i]});return m};
 const lmRate=d=>Math.min(+d.tx||LM_TX[0],lmMaxRate(lmPts(d)));
 const lmFund=d=>{let s=0;const c=(d&&d.c)||{};for(const k in c)s+=+c[k]||0;return Math.floor(s-(+d.sp||0))};
-const lmCap=(d,n)=>Math.min(LM_LAND[lmTier(n)].cap,5*clamp(lmMem(d).length,LM_MIN,LM_LVM));
+const lmCap=(d,n)=>LM_LAND[lmTier(n)].cap;
 const lmDorm=d=>lmMem(d).length<LM_ACT;
 
 const lmStage=t=>t<5?0:t<15?1:t<25?2:3;
@@ -8040,7 +8040,7 @@ function lmFeed(n,ch){const d=lmDoc(n);if(!d||d.h!==lmMe()||d.st!=='grow')return
  if(lmUpDone(d))lmFin(n);const e=lmDoc(n),cost=lmCost(e,ch);
  if(lmPt(e,ch)>=LM_CHMAX){toast('Kênh '+LM_CH_BY[ch].n+' đã đầy '+LM_CHMAX+' điểm.',true);return}
  if(lmPt(e,ch)>=LM_CHMAX-1&&lmMaxed(e)>=LM_TOPCH){toast('Mỗi cây chỉ có tối đa '+LM_TOPCH+' kênh đạt mức tối đa.',true);return}
- if(lmPts(e)>=lmCap(e,n)){toast(lmCap(e,n)>=LM_LAND[lmTier(n)].cap?'Cây đã đạt giới hạn của lô đất.':'Cần thêm thành viên để cây lên tiếp.',true);return}
+ if(lmPts(e)>=lmCap(e,n)){toast(lmCap(e,n)>=LM_LAND[lmTier(n)].cap?'Cây đã đạt giới hạn của lô đất.':'Cây đã đạt giới hạn.',true);return}
  if(lmFund(e)<cost){toast('Quỹ cây chưa đủ '+VND(cost)+'.',true);return}
  const dur=lmDur(e),now=serverNow();lmUp(n,{sp:(+e.sp||0)+cost,up:{c:ch,ts:now,te:now+dur}});coin();hpAdd('lm',2);toast('Bắt đầu nâng cấp '+LM_CH_BY[ch].n+' (−'+VND(cost)+' từ quỹ). Mất '+lmDurTxt(dur)+'.',false,4500);renderLm()}
 function lmFin(n){const d=lmDoc(n);if(!d||d.h!==lmMe()||!lmUpDone(d))return;const c=d.up.c;lmUp(n,{['pt/'+c]:((d.pt&&d.pt[c])||0)+1,up:null})}
@@ -8188,7 +8188,7 @@ function renderLm(){const el=$('#lmBody');if(!el)return;if(document.activeElemen
    h=`<div class="lmhead"><h3>${esc(lmName(d))}</h3><span>Lô ${n} · ${sd.n} · ${grow?lmStageN[lmStage(t)]+' · Lv '+t+'/'+cap:'chưa trồng'}</span></div>`
    +`<div class="lmkpi"><div><small>GỐC CHỦ</small><b>${esc(cleanName(d.hn))}</b></div><div><small>TỔNG QUỸ</small><b class="price">${VND(fund)}</b></div><div><small>THÀNH VIÊN</small><b>${mem.length}/${LM_MAXM}</b></div><div><small>THUẾ THƯỞNG</small><b>${Math.round(tx*100)}%</b></div></div>`
    +(lmDorm(d)?`<p class="lmwarn">Mới có ${mem.length} thành viên. Cần từ ${LM_ACT} thành viên trở lên để cây phát buff (cây vẫn lớn và đóng thuế bình thường).</p>`:'')
-   +`<div class="lbl">THÔNG SỐ CÂY · giới hạn level hiện tại ${cap} (mỗi thành viên +5 đến ${LM_LVM} người; lô này tối đa ${T.cap})</div>`+LM_CH.map(k=>bar(k,d,n)).join('');
+   +`<div class="lbl">THÔNG SỐ CÂY · giới hạn của lô này: ${cap} điểm, không phụ thuộc số thành viên</div>`+LM_CH.map(k=>bar(k,d,n)).join('');
    if(grow&&pend){const u=d.up,tot=u.te-u.ts,left=Math.max(0,u.te-serverNow());h+=`<div class="detail"><h3>ĐANG NÂNG CẤP: ${LM_CH_BY[u.c].n.toUpperCase()}</h3><p>Còn ${lmDurTxt(left)}. Xong sẽ cộng 1 điểm cho cả liên minh.</p><span class="lmbar" style="display:block"><i style="width:${Math.round((1-left/tot)*100)}%;background:#7ad151"></i></span></div>`}
    h+=`<div class="lbl">THÀNH VIÊN · XẾP THEO ĐÓNG GÓP</div><div class="lmtbl">${rank.map((u,i)=>`<div class="lmm"><span class="rk">${i+1}</span><span class="nm">${esc(cleanName(d.m[u]))}${u===d.h?'<i class="bdg">GỐC CHỦ</i>':''}${u===me?'<i class="bdg me">BẠN</i>':''}</span><span class="am">${VND((d.c&&d.c[u])||0)}</span>${lead&&u!==d.h?`<button class="chip sm" data-act="kick" data-u="${u}">${LM.arm==='kick'+u?'XÁC NHẬN RA'+(lmRefund(d,u)?' · hoàn '+kfmt(lmRefund(d,u)):''):'mời ra'}</button><button class="chip sm" data-act="give" data-u="${u}">${LM.arm==='give'+u?'XÁC NHẬN':'nhường chức'}</button>`:''}</div>`).join('')}</div>${Object.keys(d.lg||{}).length?`<div class="lbl">NHẬT KÝ LIÊN MINH</div><div class="lmlog">${Object.values(d.lg).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,6).map(e=>`<div><small>${new Date(e.t||0).toLocaleString('vi-VN',{hour12:false,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small> ${esc(e.x||'')}</div>`).join('')}</div>`:''}<p class="lmnote">Quỹ chỉ dùng để mua dinh dưỡng nâng cấp. Lần nâng cấp kế tiếp tốn thời gian <b>${lmDurTxt(lmDur(d))}</b>. Thuế 3% dưới Lv15, tối đa 6% từ Lv15, 10% từ Lv30.</p>`;
    if(lead){const cand=NET.on?Object.values(NET.chars).filter(c=>c.online&&c.uid&&c.uid!==me&&!mem.includes(c.uid)&&!LMC.u[c.uid]):[];
@@ -8196,7 +8196,7 @@ function renderLm(){const el=$('#lmBody');if(!el)return;if(document.activeElemen
     +`<div class="offer"><button class="chip${d.op?' on':''}" data-act="open">${d.op?'ĐANG MỞ ĐĂNG KÝ (ai cũng vào được)':'ĐANG ĐÓNG (chỉ người được mời)'}</button></div>`+(NET.on?(cand.length?`<div class="offer">${cand.map(c=>{const sent=LM.invAt[c.uid]&&Date.now()-LM.invAt[c.uid]<20000;return`<button class="chip" data-act="inv" data-u="${c.uid}" ${sent||mem.length>=LM_MAXM?'disabled':''}>mời ${esc(c.name)}${sent?' · đã mời':''}</button>`}).join('')}</div>`:'<p class="lmnote">Hiện chưa có ai khác đang online chưa vào liên minh để mời.</p>'):'')
     +`<div class="offer">${LM_TX.map((v,i)=>`<button class="chip${tx===v?' on':''}" data-act="tx" data-v="${v}" ${t<LM_TXLV[i]?'disabled':''}>thuế ${Math.round(v*100)}%${LM_TXLV[i]?' (từ Lv'+LM_TXLV[i]+')':''}</button>`).join('')}</div>`;
     if(!grow)h+=`<div class="row"><button class="btn ok" data-act="plant" ${mem.length<LM_MIN?'disabled':''}>${mem.length<LM_MIN?'CẦN THÊM '+(LM_MIN-mem.length)+' NGƯỜI':'TRỒNG CÂY'}</button>${NET.on?'':`<button class="btn" data-act="bot" ${mem.length>=LM_MAXM?'disabled':''}>THÊM BOT</button>`}</div>`;
-    else h+=`<div class="lbl">NÂNG CẤP DINH DƯỠNG (trừ vào quỹ, mỗi lần mất thời gian)</div><div class="offer">${LM_CH.map(k=>{const v=lmPt(d,k.id),c=lmCost(d,k.id),lk=v>=LM_CHMAX-1&&lmMaxed(d)>=LM_TOPCH;return`<button class="chip" data-act="feed" data-c="${k.id}" ${pend||v>=LM_CHMAX||lk||t>=cap||fund<c?'disabled':''}>${k.n} · ${VND(c)}${sd.fav.includes(k.id)?' ★':sd.bad===k.id?' ✖':''}</button>`}).join('')}</div>${t>=cap?`<p class="lmnote">${cap>=T.cap?'Cây đã đạt giới hạn của lô đất.':'Cần thêm thành viên để cây lên tiếp.'}</p>`:''}`}
+    else h+=`<div class="lbl">NÂNG CẤP DINH DƯỠNG (trừ vào quỹ, mỗi lần mất thời gian)</div><div class="offer">${LM_CH.map(k=>{const v=lmPt(d,k.id),c=lmCost(d,k.id),lk=v>=LM_CHMAX-1&&lmMaxed(d)>=LM_TOPCH;return`<button class="chip" data-act="feed" data-c="${k.id}" ${pend||v>=LM_CHMAX||lk||t>=cap||fund<c?'disabled':''}>${k.n} · ${VND(c)}${sd.fav.includes(k.id)?' ★':sd.bad===k.id?' ✖':''}</button>`}).join('')}</div>${t>=cap?`<p class="lmnote">${cap>=T.cap?'Cây đã đạt giới hạn của lô đất.':'Cây đã đạt giới hạn.'}</p>`:''}`}
    if(im)h+=`<div class="lbl">GÓP THÊM VÀO QUỸ</div><div class="offer">${[100000,500000,2000000].map(a=>`<button class="chip" data-act="don" data-a="${a}" ${P.money<a?'disabled':''}>+${VND(a)}</button>`).join('')}</div>`;
    h+=`<div class="row">`;
    if(!im&&!my&&!d.op&&!lmInvited(d))h+=`<p class="lmwarn">Liên minh đang đóng đăng ký. Cần Gốc Chủ mời bạn.</p>`;
@@ -8686,7 +8686,7 @@ function openLmStory(){if(!S||mode!=='world'||modalOpen())return;$('#lmsBody').i
 <div><b>THUẾ THƯỞNG</b>Gốc Chủ đặt thuế 3% (mặc định), 6% (khi cây Lv15), 10% (Lv30) trên thưởng chơi game và Team Building của thành viên, đổ vào quỹ chung. Không có thuế đất. Dưới 3 thành viên thì buff giảm một nửa.</div>
 <div><b>MẸO</b>Bấm vào từng <strong>lô đất</strong> trong vườn để xem tên liên minh, quỹ, danh sách thành viên và nút góp quỹ. Thành viên có biểu tượng liên minh trên đầu. Mỗi người chỉ thuộc một liên minh, rời đi phải chờ 12 giờ mới vào lại.</div>`;$('#lmsOv').hidden=false;keys={}}
 $('#lmsGo').onclick=()=>{$('#lmsOv').hidden=true;walkNear(P2(GARD.gx,GARD.y0-30))};
-const TEST={on:false,keep:null,fake:false},APPV='16.11.2026-z167';let ERRN=0;const ERRS={};
+const TEST={on:false,keep:null,fake:false},APPV='16.11.2026-z168';let ERRN=0;const ERRS={};
 function errReport(k,msg,stack){try{msg=String(msg||'').slice(0,200);if(!NET.on||!NET.uid||TEST.on||ERRN>=8||ERRS[msg])return;ERRS[msg]=1;ERRN++;NET.db.ref('errlog/'+NET.uid.slice(0,8)+'_'+Date.now().toString(36)).set({u:NET.uid,n:String(P&&P.name||'').slice(0,24),t:Date.now(),k,m:msg,s:String(stack||'').slice(0,700),v:APPV,ua:String(navigator.userAgent).slice(0,140),x:P?Math.round(P.x):0,y:P?Math.round(P.y):0,md:String(mode),vw:innerWidth+'x'+innerHeight}).catch(()=>{})}catch(e){}}
 addEventListener('error',e=>errReport('error',e.message+' @'+(e.lineno||''),e.error&&e.error.stack));addEventListener('unhandledrejection',e=>errReport('promise',e.reason&&e.reason.message||e.reason,e.reason&&e.reason.stack));
 function noopDb(){const f=()=>p;const p=new Proxy(f,{get:(t,k)=>k==='then'?undefined:k==='val'?()=>null:k==='exists'?()=>false:k==='key'?'':p,apply:()=>p});return p}
