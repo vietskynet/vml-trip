@@ -1338,3 +1338,6 @@ Trước đây phải chờ đủ 90 giây mới kết thúc. Giờ tối đa 40
 
 ## z165 — Tóc Noel giảm 50%
 - Giá 8 kiểu tóc Noel giảm một nửa (1,5tr–4tr). Sửa trong `XMS` (`p`) và bảng giá admin.
+
+## z166 — Chứng khoán tăng 2% mỗi ngày game
+- Dùng lại `STK_UP10`: 24 phiên liên tiếp từ 04:00 UTC 29/11/2026 (11:00 giờ VN), mỗi mã tăng 1,9–2,1% mỗi phiên, không có phiên đỏ (cộng dồn ≈ +60%). Kéo dài: tăng `n`; tắt: `n:0`.
